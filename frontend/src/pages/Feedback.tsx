@@ -11,7 +11,6 @@ import Logo from "@/components/Logo";
 import { useFeedback } from "@/hooks/useFeedback";
 import { useChat } from "@/hooks/useChat";
 import { useAuth } from "@/hooks/useAuth";
-import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
 const Feedback = () => {
@@ -36,64 +35,41 @@ const Feedback = () => {
 
   const isPsychologist = userRole === "psychologist";
 
-  // Patient feedback submission
   const handlePatientSubmit = async () => {
-    if (rating === 0) {
-      toast.error("Por favor, selecione uma avaliação");
-      return;
-    }
+      if (rating === 0) {
+        toast.error("Por favor, selecione uma avaliação");
+        return;
+      }
 
-    if (!chatId) {
-      navigate("/");
-      return;
-    }
+      if (!chatId) {
+        navigate("/");
+        return;
+      }
 
-    setLoading(true);
-    
-    await endChat(chatId);
-    const success = await submitFeedback(chatId, rating, comment || undefined);
-    
-    setLoading(false);
+      setLoading(true);
+      
+      await endChat(chatId);
+      const success = await submitFeedback(chatId, rating, comment || undefined);
+      
+      setLoading(false);
 
-    if (success) {
-      navigate("/");
-    }
-  };
+      if (success) {
+        navigate("/");
+      }
+    };
 
-  // Psychologist notes submission
-  const handlePsychologistSubmit = async () => {
+    const handlePsychologistSubmit = async () => {
     if (!chatId || !user || !chat) {
       navigate("/psychologist-dashboard");
       return;
     }
 
     setLoading(true);
-    
-    // End the chat first
+
     await endChat(chatId);
-    
-    // Submit psychologist notes
-    const { error } = await supabase
-      .from("psychologist_notes")
-      .insert({
-        chat_id: chatId,
-        psychologist_id: user.id,
-        patient_id: chat.patient_id,
-        summary: summary || null,
-        emotional_state: emotionalState || null,
-        recommendations: recommendations || null,
-        follow_up_needed: followUpNeeded,
-      });
-    
     setLoading(false);
 
-    if (error) {
-      console.error("Error submitting notes:", error);
-      toast.error("Erro ao salvar notas");
-      return;
-    }
-
-    toast.success("Notas salvas com sucesso");
+    toast.info("Notas ainda não estão sendo salvas (backend em construção).");
     navigate("/psychologist-dashboard");
   };
 
@@ -104,7 +80,6 @@ const Feedback = () => {
     navigate(isPsychologist ? "/psychologist-dashboard" : "/");
   };
 
-  // Psychologist feedback form
   if (isPsychologist) {
     return (
       <div className="min-h-screen flex flex-col p-6 animate-fade-in">

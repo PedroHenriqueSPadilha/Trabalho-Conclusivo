@@ -97,7 +97,7 @@ const Register = () => {
   return (
     <div className="min-h-screen flex flex-col p-6 animate-fade-in">
       <button
-        onClick={() => navigate(`/login/${userType}`)}
+        onClick={() => navigate(`/`)}
         className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors mb-8"
       >
         <ArrowLeft className="w-5 h-5" />

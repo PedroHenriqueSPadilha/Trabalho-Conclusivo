@@ -1,243 +1,192 @@
+/* src/index.css */
+
+/* Tailwind layers (se você usa) */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;500;600;700&display=swap');
-
-@layer base {
-  :root {
-    --background: 216 71% 9%;
-    --foreground: 0 0% 100%;
-
-    --card: 216 60% 12%;
-    --card-foreground: 0 0% 100%;
-
-    --popover: 216 60% 12%;
-    --popover-foreground: 0 0% 100%;
-
-    --primary: 174 62% 55%;
-    --primary-foreground: 216 71% 9%;
-
-    --secondary: 216 50% 18%;
-    --secondary-foreground: 0 0% 100%;
-
-    --muted: 216 40% 20%;
-    --muted-foreground: 200 20% 70%;
-
-    --accent: 174 50% 40%;
-    --accent-foreground: 0 0% 100%;
-
-    --destructive: 0 62% 55%;
-    --destructive-foreground: 0 0% 100%;
-
-    --border: 216 40% 25%;
-    --input: 216 40% 20%;
-    --ring: 174 62% 55%;
-
-    --radius: 1rem;
-
-    /* Custom tokens */
-    --gradient-primary: linear-gradient(135deg, hsl(174 62% 55%), hsl(174 50% 40%));
-    --gradient-card: linear-gradient(180deg, hsl(216 60% 14%), hsl(216 60% 10%));
-    --shadow-glow: 0 0 30px hsl(174 62% 55% / 0.2);
-    --shadow-card: 0 8px 32px hsl(216 71% 5% / 0.4);
-  }
-
-  .dark {
-    --background: 216 71% 9%;
-    --foreground: 0 0% 100%;
-  }
+/* ---------- Base tweaks ---------- */
+:root {
+  color-scheme: dark;
 }
 
-@layer base {
-  * {
-    @apply border-border;
-  }
+html, body {
+  height: 100%;
+}
 
-  html {
-    font-family: 'Nunito', sans-serif;
-  }
+body {
+  margin: 0;
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 
+  /* Fundo base bem estável (sem faixa) */
+  background: #050A12;
+  color: #EAF2FF;
+}
+
+/* Seleção */
+::selection {
+  background: rgba(45, 212, 191, 0.25);
+}
+
+/* Links */
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ---------- A11y focus ---------- */
+:focus-visible {
+  outline: 2px solid rgba(45, 212, 191, 0.55);
+  outline-offset: 3px;
+  border-radius: 10px;
+}
+
+/* ---------- Utility classes (pode usar nas telas) ---------- */
+.glass {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow:
+    0 20px 70px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.soft-border {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.muted {
+  color: rgba(234, 242, 255, 0.72);
+}
+
+.subtle {
+  color: rgba(234, 242, 255, 0.55);
+}
+
+.hairline {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Botões com acabamento premium (se quiser usar className extra) */
+.btn-premium {
+  border-radius: 14px;
+  transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.btn-premium:active {
+  transform: translateY(1px);
+}
+
+/* Micro-ruído (deixa com cara de app) */
+.noise-overlay::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.12'/%3E%3C/svg%3E");
+  opacity: 0.05;
+  pointer-events: none;
+  mix-blend-mode: overlay;
+}
+
+/* Responsividade: melhora espaçamento em telas pequenas */
+@media (max-width: 420px) {
   body {
-    @apply bg-background text-foreground antialiased;
-    font-family: 'Nunito', sans-serif;
+    background:
+      radial-gradient(900px 600px at 30% 10%, rgba(56, 189, 248, 0.10), transparent 60%),
+      radial-gradient(700px 500px at 80% 30%, rgba(45, 212, 191, 0.10), transparent 55%),
+      linear-gradient(180deg, #050A12 0%, #050B14 100%);
   }
 }
 
-@layer utilities {
-  .text-gradient {
-    @apply bg-clip-text text-transparent;
-    background-image: var(--gradient-primary);
-  }
-
-  .bg-gradient-primary {
-    background-image: var(--gradient-primary);
-  }
-
-  .shadow-glow {
-    box-shadow: var(--shadow-glow);
-  }
-
-  .shadow-card {
-    box-shadow: var(--shadow-card);
-  }
-
-  .animate-fade-in {
-    animation: fadeIn 0.5s ease-out forwards;
-  }
-
-  .animate-slide-up {
-    animation: slideUp 0.5s ease-out forwards;
-  }
-
-  .animate-pulse-soft {
-    animation: pulseSoft 3s ease-in-out infinite;
-  }
-
-  .animate-bounce-in {
-    animation: bounceIn 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
-  }
-
-  .animate-scale-in {
-    animation: scaleIn 0.3s ease-out forwards;
-  }
-
-  .animate-shake {
-    animation: shake 0.5s ease-in-out;
-  }
-
-  /* Button press effect */
-  .btn-press {
-    @apply transition-all duration-150 active:scale-95 active:brightness-90;
-  }
-
-  /* Card hover effect */
-  .card-hover {
-    @apply transition-all duration-300 hover:scale-[1.02] hover:-translate-y-1;
-  }
-
-  /* Icon bounce on hover */
-  .icon-bounce {
-    @apply transition-transform duration-300;
-  }
-  .icon-bounce:hover {
-    animation: iconBounce 0.5s ease-in-out;
-  }
-
-  /* Ripple effect container */
-  .ripple-container {
-    @apply relative overflow-hidden;
-  }
-
-  /* Floating animation */
-  .animate-float {
-    animation: float 3s ease-in-out infinite;
-  }
-
-  /* Glow pulse */
-  .animate-glow-pulse {
-    animation: glowPulse 2s ease-in-out infinite;
-  }
+/* --- Welcome refinements --- */
+.hero-title {
+  letter-spacing: -0.03em;
+  line-height: 1.05;
 }
 
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+.hero-subtitle {
+  max-width: 34rem;
+  margin-inline: auto;
 }
 
-@keyframes slideUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+/* Um "anel" suave no card pra ficar mais premium */
+.glass-strong {
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    0 28px 90px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
 }
 
-@keyframes pulseSoft {
-  0%, 100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.7;
-  }
+/* Linha decorativa (marca) */
+.brand-rule {
+  height: 1px;
+  width: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(45, 212, 191, 0.35),
+    rgba(56, 189, 248, 0.35),
+    transparent
+  );
+  opacity: 0.9;
 }
 
-@keyframes bounceIn {
-  0% {
-    opacity: 0;
-    transform: scale(0.3);
-  }
-  50% {
-    transform: scale(1.05);
-  }
-  70% {
-    transform: scale(0.9);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
+/* Botões mais “premium” */
+.btn-glow {
+  position: relative;
+  overflow: hidden;
 }
 
-@keyframes scaleIn {
-  from {
-    opacity: 0;
-    transform: scale(0.9);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
+.btn-glow::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  background: radial-gradient(
+    420px 140px at 20% 10%,
+    rgba(45, 212, 191, 0.18),
+    transparent 60%
+  );
+  opacity: 0;
+  transition: opacity 220ms ease;
 }
 
-@keyframes shake {
-  0%, 100% {
-    transform: translateX(0);
-  }
-  10%, 30%, 50%, 70%, 90% {
-    transform: translateX(-5px);
-  }
-  20%, 40%, 60%, 80% {
-    transform: translateX(5px);
-  }
+.btn-glow:hover::before {
+  opacity: 1;
 }
 
-@keyframes iconBounce {
-  0%, 100% {
-    transform: translateY(0);
-  }
-  25% {
-    transform: translateY(-4px);
-  }
-  50% {
-    transform: translateY(0);
-  }
-  75% {
-    transform: translateY(-2px);
-  }
+.btn-soft {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-@keyframes float {
-  0%, 100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-10px);
-  }
+.btn-soft:hover {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.12);
 }
 
-@keyframes glowPulse {
-  0%, 100% {
-    box-shadow: 0 0 20px hsl(174 62% 55% / 0.2);
-  }
-  50% {
-    box-shadow: 0 0 40px hsl(174 62% 55% / 0.4);
-  }
+/* Um micro brilho atrás do card */
+.card-halo {
+  position: relative;
+}
+
+.card-halo::before {
+  content: "";
+  position: absolute;
+  inset: -18px;
+  background:
+    radial-gradient(520px 240px at 30% 0%, rgba(45, 212, 191, 0.10), transparent 60%),
+    radial-gradient(520px 240px at 70% 40%, rgba(56, 189, 248, 0.08), transparent 60%);
+  filter: blur(18px);
+  opacity: 0.9;
+  pointer-events: none;
+  z-index: -1;
 }

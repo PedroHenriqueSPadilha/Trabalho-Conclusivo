@@ -18,6 +18,7 @@ import PsychologistDashboard from "./pages/PsychologistDashboard";
 import ChatHistory from "./pages/ChatHistory";
 import ChatView from "./pages/ChatView";
 import NotFound from "./pages/NotFound";
+import StartConsultation from "./pages/StartConsultation";
 
 const queryClient = new QueryClient();
 
@@ -30,11 +31,16 @@ const App = () => (
         <AuthProvider>
           <Routes>
             <Route path="/" element={<Welcome />} />
+
+            {/* ✅ NOVO */}
+            <Route path="/start" element={<StartConsultation />} />
+
             <Route path="/login/:userType" element={<Login />} />
             <Route path="/register/:userType" element={<Register />} />
             <Route path="/about" element={<About />} />
             <Route path="/service-choice" element={<ServiceChoice />} />
             <Route path="/emotional-state" element={<EmotionalState />} />
+
             <Route
               path="/patient-dashboard"
               element={
@@ -43,6 +49,7 @@ const App = () => (
                 </ProtectedRoute>
               }
             />
+
             <Route
               path="/chat"
               element={
@@ -51,6 +58,7 @@ const App = () => (
                 </ProtectedRoute>
               }
             />
+
             <Route
               path="/feedback"
               element={
@@ -59,6 +67,7 @@ const App = () => (
                 </ProtectedRoute>
               }
             />
+
             <Route
               path="/psychologist-dashboard"
               element={
@@ -67,6 +76,7 @@ const App = () => (
                 </ProtectedRoute>
               }
             />
+
             <Route
               path="/chat-history"
               element={
@@ -75,6 +85,7 @@ const App = () => (
                 </ProtectedRoute>
               }
             />
+
             <Route
               path="/chat-view"
               element={
@@ -83,6 +94,7 @@ const App = () => (
                 </ProtectedRoute>
               }
             />
+
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AuthProvider>

@@ -1,8 +1,14 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { ArrowLeft, Loader2, Calendar, User, FileText, AlertCircle } from "lucide-react";
+import {
+  ArrowLeft,
+  Loader2,
+  Calendar,
+  User,
+  FileText,
+  AlertCircle,
+} from "lucide-react";
 import ChatMessage from "@/components/ChatMessage";
 
 interface Message {
@@ -35,7 +41,7 @@ const ChatView = () => {
   const [searchParams] = useSearchParams();
   const chatId = searchParams.get("id");
   const { userRole } = useAuth();
-  
+
   const [chat, setChat] = useState<ChatDetails | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [loading, setLoading] = useState(true);
@@ -51,62 +57,24 @@ const ChatView = () => {
       return;
     }
 
-    fetchChatDetails();
-  }, [userRole, chatId, navigate]);
-
-  const fetchChatDetails = async () => {
-    if (!chatId) return;
-
-    setLoading(true);
-
-    // Fetch chat
-    const { data: chatData, error: chatError } = await supabase
-      .from("chats")
-      .select("*")
-      .eq("id", chatId)
-      .single();
-
-    if (chatError || !chatData) {
-      console.error("Error fetching chat:", chatError);
-      navigate("/chat-history");
-      return;
-    }
-
-    // Fetch patient profile
-    const { data: profileData } = await supabase
-      .from("profiles")
-      .select("full_name, email")
-      .eq("user_id", chatData.patient_id)
-      .maybeSingle();
-
-    // Fetch psychologist notes
-    const { data: notesData } = await supabase
-      .from("psychologist_notes")
-      .select("summary, emotional_state, recommendations, follow_up_needed")
-      .eq("chat_id", chatId)
-      .maybeSingle();
-
-    // Fetch messages
-    const { data: messagesData, error: messagesError } = await supabase
-      .from("messages")
-      .select("*")
-      .eq("chat_id", chatId)
-      .order("created_at", { ascending: true });
-
-    if (messagesError) {
-      console.error("Error fetching messages:", messagesError);
-    }
+    // ✅ Sem Supabase por enquanto: só libera a tela (modo “placeholder”)
+    // Depois você troca por chamadas ao seu backend C#.
+    const now = new Date().toISOString();
 
     setChat({
-      ...chatData,
-      patient_name: profileData?.full_name || null,
-      patient_email: profileData?.email || null,
-      notes: notesData || null,
+      id: chatId,
+      initial_emotion: null,
+      initial_message: null,
+      created_at: now,
+      updated_at: now,
+      patient_name: "Paciente",
+      patient_email: null,
+      notes: null,
     });
 
-    setMessages(messagesData || []);
+    setMessages([]);
     setLoading(false);
-  };
+  }, [userRole, chatId, navigate]);
 
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString("pt-BR", {
@@ -126,9 +94,7 @@ const ChatView = () => {
     );
   }
 
-  if (!chat) {
-    return null;
-  }
+  if (!chat) return null;
 
   return (
     <div className="min-h-screen flex flex-col bg-background animate-fade-in">
@@ -153,12 +119,15 @@ const ChatView = () => {
             <User className="w-5 h-5 text-primary" />
           </div>
           <div>
-            <h3 className="font-medium text-foreground">{chat.patient_name || "Paciente"}</h3>
+            <h3 className="font-medium text-foreground">
+              {chat.patient_name || "Paciente"}
+            </h3>
             {chat.patient_email && (
               <p className="text-xs text-muted-foreground">{chat.patient_email}</p>
             )}
           </div>
         </div>
+
         <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
           {chat.initial_emotion && (
             <span className="bg-primary/20 text-primary px-2 py-1 rounded-full">
@@ -213,13 +182,12 @@ const ChatView = () => {
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
         {messages.length === 0 ? (
           <div className="text-center text-muted-foreground py-8">
-            Nenhuma mensagem nesta conversa.
+            Histórico ainda não está disponível sem o backend (Supabase removido).
           </div>
         ) : (
           messages.map((msg) => {
-            // For psychologist viewing history: AI and psychologist on left, patient on right
             const isOwn = msg.sender_type === "psychologist" || msg.sender_type === "ai";
-            
+
             return (
               <ChatMessage
                 key={msg.id}

@@ -1,6 +1,5 @@
-import { useState, useEffect } from "react";
+import { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { usePatientChats } from "@/hooks/usePatientChats";
 import { Button } from "@/components/ui/button";
@@ -18,6 +17,14 @@ import {
   Heart,
 } from "lucide-react";
 
+type ChatStatus = "waiting" | "active" | "completed" | string;
+
+type ChatPreview = {
+  id: string;
+  status: ChatStatus;
+  initial_emotion?: string | null;
+};
+
 interface PsychologistInfo {
   id: string;
   name: string;
@@ -27,95 +34,32 @@ interface PsychologistInfo {
 
 const PatientDashboard = () => {
   const navigate = useNavigate();
-  const { user, signOut } = useAuth();
+  const { user, signOut, loading: authLoading } = useAuth();
   const { chats, loading: chatsLoading } = usePatientChats();
-  const [profile, setProfile] = useState<{ full_name: string | null } | null>(null);
-  const [psychologists, setPsychologists] = useState<PsychologistInfo[]>([]);
-  const [weeklySessionCount, setWeeklySessionCount] = useState(0);
-  const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    if (user) {
-      fetchData();
-    }
+  // user do seu useAuth novo tem { id, email, fullName? }
+  const patientName = useMemo(() => {
+    const fullName = user?.fullName ?? null;
+    const base = fullName || user?.email || "Paciente";
+    return base.split(" ")[0];
   }, [user]);
 
-  const fetchData = async () => {
-    if (!user) return;
-
-    setLoading(true);
-
-    // Fetch user profile
-    const { data: profileData } = await supabase
-      .from("profiles")
-      .select("full_name")
-      .eq("user_id", user.id)
-      .maybeSingle();
-
-    setProfile(profileData);
-
-    // Fetch completed chats for this patient
-    const { data: completedChats } = await supabase
-      .from("chats")
-      .select("id, psychologist_id, updated_at")
-      .eq("patient_id", user.id)
-      .eq("status", "completed")
-      .order("updated_at", { ascending: false });
-
-    if (completedChats && completedChats.length > 0) {
-      // Get unique psychologist IDs
-      const psychologistIds = [...new Set(completedChats.filter(c => c.psychologist_id).map(c => c.psychologist_id))];
-
-      if (psychologistIds.length > 0) {
-        // Fetch psychologist profiles
-        const { data: psychologistProfiles } = await supabase
-          .from("profiles")
-          .select("user_id, full_name")
-          .in("user_id", psychologistIds);
-
-        // Build psychologist info
-        const psychologistMap: { [key: string]: PsychologistInfo } = {};
-        
-        completedChats.forEach(chat => {
-          if (!chat.psychologist_id) return;
-          
-          if (!psychologistMap[chat.psychologist_id]) {
-            const profile = psychologistProfiles?.find(p => p.user_id === chat.psychologist_id);
-            psychologistMap[chat.psychologist_id] = {
-              id: chat.psychologist_id,
-              name: profile?.full_name || "Psicólogo",
-              lastSessionDate: chat.updated_at,
-              sessionCount: 0,
-            };
-          }
-          psychologistMap[chat.psychologist_id].sessionCount++;
-        });
-
-        setPsychologists(Object.values(psychologistMap).slice(0, 3)); // Show last 3
-      }
-
-      // Calculate weekly sessions
-      const oneWeekAgo = new Date();
-      oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
-      
-      const weeklySessions = completedChats.filter(
-        chat => new Date(chat.updated_at) >= oneWeekAgo
-      ).length;
-      
-      setWeeklySessionCount(weeklySessions);
-    }
-
-    setLoading(false);
-  };
+  // Sem Supabase por enquanto
+  const psychologists: PsychologistInfo[] = [];
+  const weeklySessionCount: number = 0; // <- importante: number (não literal 0)
 
   const handleLogout = async () => {
     await signOut();
     navigate("/");
   };
 
-  const activeChats = chats.filter(
-    (chat) => chat.status === "active" || chat.status === "waiting"
-  );
+  const activeChats = useMemo(() => {
+    // garante o tipo esperado pro TS (sem any)
+    const safeChats = (chats as unknown as ChatPreview[]) ?? [];
+    return safeChats.filter(
+      (chat) => chat.status === "active" || chat.status === "waiting"
+    );
+  }, [chats]);
 
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString("pt-BR", {
@@ -124,10 +68,7 @@ const PatientDashboard = () => {
     });
   };
 
-  // Get patient name from profile or user metadata
-  const patientName = profile?.full_name || user?.user_metadata?.full_name || "Paciente";
-
-  if (loading || chatsLoading) {
+  if (authLoading || chatsLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-background via-background to-card/30">
         <div className="flex flex-col items-center gap-4">
@@ -143,7 +84,10 @@ const PatientDashboard = () => {
       {/* Decorative elements */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-20 right-10 w-72 h-72 bg-primary/5 rounded-full blur-3xl animate-pulse-soft" />
-        <div className="absolute bottom-40 left-10 w-96 h-96 bg-accent/5 rounded-full blur-3xl animate-pulse-soft" style={{ animationDelay: "2s" }} />
+        <div
+          className="absolute bottom-40 left-10 w-96 h-96 bg-accent/5 rounded-full blur-3xl animate-pulse-soft"
+          style={{ animationDelay: "2s" }}
+        />
       </div>
 
       {/* Header */}
@@ -165,17 +109,18 @@ const PatientDashboard = () => {
             <div className="w-20 h-20 rounded-full bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center mx-auto shadow-glow animate-float">
               <User className="w-10 h-10 text-primary" />
             </div>
-            <div className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-accent flex items-center justify-center shadow-lg animate-bounce-in" style={{ animationDelay: "0.3s" }}>
+            <div
+              className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-accent flex items-center justify-center shadow-lg animate-bounce-in"
+              style={{ animationDelay: "0.3s" }}
+            >
               <Heart className="w-4 h-4 text-accent-foreground" />
             </div>
           </div>
           <div className="space-y-1">
             <h1 className="text-2xl font-bold text-foreground">
-              Olá, <span className="text-gradient">{patientName.split(" ")[0]}</span>!
+              Olá, <span className="text-gradient">{patientName}</span>!
             </h1>
-            <p className="text-muted-foreground">
-              Como você está se sentindo hoje?
-            </p>
+            <p className="text-muted-foreground">Como você está se sentindo hoje?</p>
           </div>
         </div>
 
@@ -191,8 +136,9 @@ const PatientDashboard = () => {
               <div className="p-2 rounded-xl bg-white/10 group-hover:bg-white/20 group-hover:rotate-12 transition-all duration-300">
                 <Play className="w-5 h-5 group-hover:scale-110 transition-transform" />
               </div>
-              <span className="group-hover:tracking-wide transition-all duration-300">Iniciar Atendimento</span>
-              <Sparkles className="w-5 h-5 opacity-70 group-hover:opacity-100 group-hover:rotate-12 transition-all duration-300" />
+              <span className="group-hover:tracking-wide transition-all duration-300">
+                Iniciar Atendimento
+              </span>
             </div>
           </Button>
         </div>
@@ -224,13 +170,15 @@ const PatientDashboard = () => {
                     <div className="flex items-center gap-1.5 text-xs text-muted-foreground mt-1">
                       <Clock className="w-3 h-3" />
                       <span>
-                        {chat.status === "waiting"
-                          ? "Aguardando psicólogo"
-                          : "Em andamento"}
+                        {chat.status === "waiting" ? "Aguardando psicólogo" : "Em andamento"}
                       </span>
                     </div>
                   </div>
-                  <div className={`w-3 h-3 rounded-full ${chat.status === "waiting" ? "bg-yellow-500 animate-pulse" : "bg-accent"} group-hover:scale-125 transition-transform`} />
+                  <div
+                    className={`w-3 h-3 rounded-full ${
+                      chat.status === "waiting" ? "bg-yellow-500 animate-pulse" : "bg-accent"
+                    } group-hover:scale-125 transition-transform`}
+                  />
                 </button>
               ))}
             </div>
@@ -238,7 +186,7 @@ const PatientDashboard = () => {
         )}
 
         {/* Weekly Stats */}
-        <div 
+        <div
           className="p-5 rounded-2xl bg-card/50 border border-border/50 backdrop-blur-sm shadow-card animate-slide-up hover:scale-[1.02] hover:-translate-y-1 transition-all duration-300 cursor-default"
           style={{ animationDelay: "0.3s" }}
         >
@@ -247,13 +195,9 @@ const PatientDashboard = () => {
               <TrendingUp className="w-7 h-7 text-accent" />
             </div>
             <div>
-              <p className="text-3xl font-bold text-foreground">
-                {weeklySessionCount}
-              </p>
+              <p className="text-3xl font-bold text-foreground">{weeklySessionCount}</p>
               <p className="text-sm text-muted-foreground">
-                {weeklySessionCount === 1
-                  ? "atendimento esta semana"
-                  : "atendimentos esta semana"}
+                {weeklySessionCount === 1 ? "atendimento esta semana" : "atendimentos esta semana"}
               </p>
             </div>
           </div>
@@ -279,9 +223,7 @@ const PatientDashboard = () => {
                     <User className="w-6 h-6 text-muted-foreground" />
                   </div>
                   <div className="flex-1">
-                    <p className="font-semibold text-foreground">
-                      {psychologist.name}
-                    </p>
+                    <p className="font-semibold text-foreground">{psychologist.name}</p>
                     <div className="flex items-center gap-2 text-xs text-muted-foreground mt-1">
                       <Calendar className="w-3 h-3" />
                       <span>Último: {formatDate(psychologist.lastSessionDate)}</span>
@@ -300,7 +242,7 @@ const PatientDashboard = () => {
 
         {/* Empty state for new users */}
         {psychologists.length === 0 && activeChats.length === 0 && (
-          <div 
+          <div
             className="text-center py-8 px-6 rounded-2xl bg-card/30 border border-border/30 animate-slide-up"
             style={{ animationDelay: "0.3s" }}
           >
